@@ -1,30 +1,26 @@
 
-FROM richarvey/nginx-php-fpm:1.7.2
+FROM serversideup/php:8.4-fpm-nginx
 
 WORKDIR /var/www/html
 
-# Copy Laravel application
+USER root
+
 COPY . .
 
-# Install Laravel dependencies during Docker build
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
+# Install Laravel dependencies
 RUN composer install \
     --no-dev \
     --no-interaction \
     --prefer-dist \
     --optimize-autoloader
 
-# Nginx configuration
-ENV SKIP_COMPOSER=1
-ENV WEBROOT=/var/www/html/public
-ENV PHP_ERRORS_STDERR=1
-ENV RUN_SCRIPTS=1
-ENV REAL_IP_HEADER=1
+# Laravel writable directories
+RUN chown -R www-data:www-data storage bootstrap/cache
 
-# Laravel configuration
-ENV APP_ENV=production
-ENV APP_DEBUG=false
-ENV LOG_CHANNEL=stderr
+ENV NGINX_WEBROOT=/var/www/html/public
+ENV NGINX_HTTP_PORT=10000
+ENV PHP_OPCACHE_ENABLE=1
 
-CMD ["/start.sh"]
+USER www-data
